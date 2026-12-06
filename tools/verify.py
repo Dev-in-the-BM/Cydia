@@ -31,16 +31,30 @@ def verify(root=ROOT):
     for record in records:
         original = root / "packages" / record["Filename"].removeprefix("debs/")
         assert (site / record["Filename"]).read_bytes() == original.read_bytes()
-    algorithm, checks = None, 0
-    for line in (site / "Release").read_text().splitlines():
-        if line in ("MD5Sum:", "SHA1:", "SHA256:"):
-            algorithm = {"MD5Sum:": "md5", "SHA1:": "sha1", "SHA256:": "sha256"}[line]
-        elif line.startswith(" "):
-            checksum, size, name = line.split()
-            body = (site / name).read_bytes()
-            assert int(size) == len(body) and checksum == hashlib.new(algorithm, body).hexdigest()
-            checks += 1
-    assert checks == 9
+    def verify_release(release_path, base_dir, expected_checks):
+        algorithm, checks = None, 0
+        for line in release_path.read_text().splitlines():
+            if line in ("MD5Sum:", "SHA1:", "SHA256:"):
+                algorithm = {"MD5Sum:": "md5", "SHA1:": "sha1", "SHA256:": "sha256"}[line]
+            elif line.startswith(" "):
+                checksum, size, name = line.split()
+                body = (base_dir / name).read_bytes()
+                assert int(size) == len(body) and checksum == hashlib.new(algorithm, body).hexdigest()
+                checks += 1
+        assert checks == expected_checks
+
+    verify_release(site / "Release", site, 9)
+    architectures = sorted({r["Architecture"] for r in records if r["Architecture"] != "all"})
+    assert architectures
+    for architecture in architectures:
+        index_dir = site / "dists" / "stable" / "main" / f"binary-{architecture}"
+        index_data = (index_dir / "Packages").read_bytes()
+        assert gzip.decompress((index_dir / "Packages.gz").read_bytes()) == index_data
+        assert bz2.decompress((index_dir / "Packages.bz2").read_bytes()) == index_data
+        expected = [r for r in records if r["Architecture"] in (architecture, "all")]
+        expected_data = ("\n".join("".join(f"{key}: {value}\n" for key, value in record.items()) for record in expected) + "\n").encode()
+        assert index_data == expected_data
+    verify_release(site / "dists" / "stable" / "Release", site / "dists" / "stable", 9 * len(architectures))
     links = Links()
     links.feed((site / "index.html").read_text())
     for value in links.values:

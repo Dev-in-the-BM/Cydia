@@ -110,6 +110,23 @@ CSS = """*{-webkit-box-sizing:border-box;box-sizing:border-box}html{background:#
 """
 
 
+def serialize_records(records):
+    return ("\n".join("".join(f"{key}: {value}\n" for key, value in record.items()) for record in records) + "\n").encode()
+
+
+def compressed_indexes(data):
+    return {"Packages": data, "Packages.gz": gzip.compress(data, mtime=0), "Packages.bz2": bz2.compress(data)}
+
+
+def release_text(fields, indexed_files):
+    release = "".join(f"{key}: {value}\n" for key, value in fields.items())
+    for field, algorithm in (("MD5Sum", "md5"), ("SHA1", "sha1"), ("SHA256", "sha256")):
+        release += field + ":\n"
+        for name, data in indexed_files:
+            release += f" {hashlib.new(algorithm, data).hexdigest()} {len(data)} {name}\n"
+    return release
+
+
 def build(root=ROOT, index_text=None):
     root = Path(root).resolve()
     config = json.loads((root / "repository.json").read_text())
@@ -137,19 +154,31 @@ def build(root=ROOT, index_text=None):
         destination = output / record["Filename"]
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(original, destination)
-    packages = ("\n".join("".join(f"{key}: {value}\n" for key, value in record.items()) for record in records) + "\n").encode()
-    for name, data in (("Packages", packages), ("Packages.gz", gzip.compress(packages, mtime=0)), ("Packages.bz2", bz2.compress(packages))):
+    packages = serialize_records(records)
+    root_indexes = compressed_indexes(packages)
+    for name, data in root_indexes.items():
         (output / name).write_bytes(data)
+
     codename = re.sub(r"[^a-z0-9]+", "", config["label"].lower())
+    architectures = sorted({r["Architecture"] for r in records if r["Architecture"] != "all"})
+    if not architectures:
+        raise ValueError("At least one architecture-specific package is required")
     fields = {"Origin": config["name"], "Label": config["label"], "Suite": "stable", "Version": "1.0", "Codename": codename,
-              "Architectures": " ".join(sorted({r["Architecture"] for r in records})), "Components": "main", "Description": config["description"]}
-    release = "".join(f"{key}: {value}\n" for key, value in fields.items())
-    for field, algorithm in (("MD5Sum", "md5"), ("SHA1", "sha1"), ("SHA256", "sha256")):
-        release += field + ":\n"
-        for name in ("Packages", "Packages.gz", "Packages.bz2"):
-            data = (output / name).read_bytes()
-            release += f" {hashlib.new(algorithm, data).hexdigest()} {len(data)} {name}\n"
-    (output / "Release").write_text(release)
+              "Architectures": " ".join(architectures), "Components": "main", "Description": config["description"]}
+    (output / "Release").write_text(release_text(fields, root_indexes.items()))
+
+    distribution = output / "dists" / "stable"
+    indexed_files = []
+    for architecture in architectures:
+        arch_records = [r for r in records if r["Architecture"] in (architecture, "all")]
+        arch_indexes = compressed_indexes(serialize_records(arch_records))
+        arch_dir = distribution / "main" / f"binary-{architecture}"
+        arch_dir.mkdir(parents=True, exist_ok=True)
+        for name, data in arch_indexes.items():
+            (arch_dir / name).write_bytes(data)
+            indexed_files.append((f"main/binary-{architecture}/{name}", data))
+    distribution.mkdir(parents=True, exist_ok=True)
+    (distribution / "Release").write_text(release_text(fields, indexed_files))
     (output / "index.html").write_text(render(config, records))
     (output / "style.css").write_text(CSS)
     shutil.copyfile(root / "LICENSE", output / "LICENSE.txt")

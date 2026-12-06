@@ -30,7 +30,7 @@ Do not edit generated `Packages` files or create a new source URL for an update.
 - `repository.json` sets the public repository name and source URL.
 - `packages/*.deb` contains published installers.
 - `assets/CydiaIcon.png` is the 64×64 Deja Vu Music icon shown by Cydia.
-- `tools/build.py` creates the HTML catalog, APT indexes, and checksums.
+- `tools/build.py` creates root-level flat indexes and standard `dists/stable/main/binary-<architecture>/` indexes, plus checksums.
 - `.github/workflows/publish.yml` validates pull requests and deploys pushes to `main`.
 
 The repository is hosted over HTTPS and is not GPG-signed. Repository tooling and website are MIT-licensed; Deja Vu Music retains the license stated in its app source repository.
