@@ -1,8 +1,8 @@
 {
-  "name": "CrosbyXII's Cydia Repository",
-  "label": "CrosbyXII",
-  "author": "CrosbyXII",
-  "description": "Tweaks by CrosbyXII. One Cydia source for new tweaks and updates.",
-  "base_url": "https://crosbyxiii.github.io/",
-  "github_url": "https://github.com/CrosbyXIII/CrosbyXIII.github.io"
+  "name": "Deja Vu Music Cydia Repository",
+  "label": "Dev-in-the-BM",
+  "author": "Dev-in-the-BM",
+  "description": "Deja Vu Music for jailbroken iPhone and iPod touch running iOS 5.1 and later.",
+  "base_url": "https://dev-in-the-bm.github.io/Cydia/",
+  "github_url": "https://github.com/Dev-in-the-BM/Cydia"
 }

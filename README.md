@@ -1,49 +1,36 @@
-# CrosbyXII's Cydia Repository
+# Deja Vu Music Cydia Repository
 
-Tweaks by **CrosbyXII**, hosted on the **CrosbyXIII** GitHub account.
+Deja Vu Music packages from **Dev-in-the-BM**.
 
-**Permanent Cydia source: https://crosbyxiii.github.io/**
+**Cydia source: https://dev-in-the-bm.github.io/Cydia/**
 
-Add that address in **Cydia → Sources → Edit → Add**. Refresh Sources to see new tweaks and updates. Cydia offers updates for an installed package when its `Package` identifier stays the same and a higher Debian `Version` is published. Updates are not silently installed.
+Add that address in **Cydia → Sources → Edit → Add**, then refresh Sources. Cydia offers an update when a newer Debian version is published under the same package ID. Updates are not installed automatically.
 
-The first package is [iTunesAppStorePageFixer](https://github.com/CrosbyXIII/iTunesAppStorePageFixer). Its original source URL remains available; this general source is the recommended address for future tweaks. Adding it does not require reinstalling a tweak. After it loads successfully, you can remove the older tweak-specific source to avoid duplicate listings.
+## Deja Vu Music
 
-## Publish another tweak or update
+Deja Vu Music is a music player for jailbroken iPhone and iPod touch running iOS 5.1 or later. It is a fork of [Groovelet](https://github.com/Stiven-Gjekaj/Groovelet) by [Stiven Gjekaj](https://ko-fi.com/stivengjekaj). The app retains the original author credit in its package metadata and About screen.
 
-1. Build and test a `.deb` installer. Set its public `Name`, stable `Package` ID, `Version`, `Architecture`, `Description`, dependencies, and `Author` in its control metadata. Use **CrosbyXII** as the public author. For updates, keep the same ID and increase the version, for example `0.3.0~beta1` → `0.3.0~beta2` → `0.3.0` → `0.3.1`.
-2. Upload the new file to this repository's **packages/** folder using GitHub's **Add file → Upload files**, or copy it there locally and push a commit to `main`. Use a unique filename such as `package.id_1.0.0_iphoneos-arm.deb`; keep previously published files for existing downloads. Do not replace an existing release with different bytes under the same version.
-3. The **Publish Cydia repository** Action validates the package catalog, regenerates the website, compressed APT indexes, and checksums, then deploys them to GitHub Pages. Wait for its green check.
-4. Refresh Cydia on a device and check the new listing or update.
+The package ID is `quest.devinthebm.dejavu.music`. Keep that ID for updates and increase the Debian version each time. The package targets the legacy `iphoneos-arm` architecture and depends on firmware 5.1 or later and `ldid`.
 
-You do **not** need to edit `Packages` or create another source URL. A new GitHub source-code repository alone does not publish a tweak: put its tested installer in **packages/** here. Each tweak can retain its own source-code repository, documentation, issue tracker, and Cydia depiction page.
+### Older Cydia versions
 
-For iOS 5 packages, use the legacy `iphoneos-arm` architecture and gzip-compressed control/data tar members; modern package formats and dependencies may not work on old devices. The general repository does not make every package compatible with every device. Read each package's requirements.
+Stock Cydia on older iOS versions may not connect to GitHub Pages because its TLS support is older than the HTTPS settings GitHub requires. If the source does not refresh, use a newer APT client such as Zebra or install a compatible TLS fix first. This affects the connection to the source, not the package format.
 
-## How the repository is built
+## Publish an update
 
-- `repository.json`: public repository name, description, author, and URLs.
-- `packages/*.deb`: release installers. GitHub publishes only the packages and generated site, not arbitrary local files.
-- `assets/CydiaIcon.png`: the 64×64 repository picture copied to the root of the published Cydia source. It uses the CrosbyXIII GitHub profile photo.
-- `tools/build.py`: runs the standard Debian `dpkg-scanpackages --multiversion` tool, preserves package metadata, checks payload sizes/hashes and duplicate identities, and writes `site/`.
-- `.github/workflows/publish.yml`: automatically builds and publishes changes pushed to `main`; pull requests are checked but never deployed.
+1. Build and test the `.deb` in the [app source repository](https://github.com/Dev-in-the-BM/Groovelet-iOs-5).
+2. Add a new versioned installer to `packages/`, for example `quest.devinthebm.dejavu.music_1.0.6_iphoneos-arm.deb`. Keep prior versions and never replace bytes under a version already published.
+3. Push to `main`. The **Publish Cydia repository** Action validates the catalog, regenerates the website and compressed APT indexes, then deploys them to GitHub Pages.
+4. Wait for the Action to finish, then refresh Sources in Cydia or Zebra.
 
-All published versions are indexed; Cydia/APT compares their Debian versions and selects eligible updates. The package metadata's dependencies and compatibility restrictions remain in effect. Checksums detect inconsistent downloads; the repository is served over HTTPS and is not GPG-signed.
+Do not edit generated `Packages` files or create a new source URL for an update. Package compatibility and dependencies remain in effect for every release.
 
-To build locally on Linux with Python 3.9+ and `dpkg-dev`:
+## Repository files
 
-```sh
-python3 -m unittest discover -s tests -v
-python3 tools/build.py
-python3 tools/verify.py
-python3 -m http.server 8080 --bind 127.0.0.1 --directory site
-```
+- `repository.json` sets the public repository name and source URL.
+- `packages/*.deb` contains published installers.
+- `assets/CydiaIcon.png` is the 64×64 Deja Vu Music icon shown by Cydia.
+- `tools/build.py` creates the HTML catalog, APT indexes, and checksums.
+- `.github/workflows/publish.yml` validates pull requests and deploys pushes to `main`.
 
-On macOS without `dpkg-scanpackages`, use the GitHub Action to build, or install the Debian packaging tools separately. `--index PATH` is available for local previews using an already-generated `Packages` file; normal publishing always scans the real `.deb` files.
-
-## Availability and support
-
-The catalog and downloads can be verified on the web independently of installation. Each release still needs testing in Cydia on its supported devices. The initial PageFixer library has been tested on an iPad 1 running iOS 5.1.1 with separate store repairs; see its [test notes](https://github.com/CrosbyXIII/iTunesAppStorePageFixer/blob/main/TESTING.md).
-
-Use this repository's Issues for source/catalog problems, and each tweak's own issue tracker for tweak-specific problems. Do not post account credentials or full device logs.
-
-Repository tooling and website: MIT, copyright 2026 CrosbyXII. Individual packages retain their own licenses. The included PageFixer is MIT-licensed.
+The repository is hosted over HTTPS and is not GPG-signed. Repository tooling and website are MIT-licensed; Deja Vu Music retains the license stated in its app source repository.

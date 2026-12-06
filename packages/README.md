@@ -1,5 +1,3 @@
 # Published installers
 
-Upload tested `.deb` files here, using a different filename and a higher `Version` for each update. Keep the same `Package` ID for updates to an existing tweak. A different tweak needs its own ID.
-
-A push to `main` runs the publishing workflow automatically. Other files in this folder are not included in the generated APT repository. See the main README for the full publishing steps.
+Add a new versioned `.deb` here for each Deja Vu Music update. Keep the package ID `quest.devinthebm.dejavu.music`, increase the Debian version, and retain earlier installers. A push to `main` validates the catalog and deploys the updated Cydia source to GitHub Pages. See the main README for details.

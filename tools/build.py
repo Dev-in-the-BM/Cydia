@@ -140,7 +140,8 @@ def build(root=ROOT, index_text=None):
     packages = ("\n".join("".join(f"{key}: {value}\n" for key, value in record.items()) for record in records) + "\n").encode()
     for name, data in (("Packages", packages), ("Packages.gz", gzip.compress(packages, mtime=0)), ("Packages.bz2", bz2.compress(packages))):
         (output / name).write_bytes(data)
-    fields = {"Origin": config["name"], "Label": config["label"], "Suite": "stable", "Version": "1.0", "Codename": "crosbyxii",
+    codename = re.sub(r"[^a-z0-9]+", "", config["label"].lower())
+    fields = {"Origin": config["name"], "Label": config["label"], "Suite": "stable", "Version": "1.0", "Codename": codename,
               "Architectures": " ".join(sorted({r["Architecture"] for r in records})), "Components": "main", "Description": config["description"]}
     release = "".join(f"{key}: {value}\n" for key, value in fields.items())
     for field, algorithm in (("MD5Sum", "md5"), ("SHA1", "sha1"), ("SHA256", "sha256")):
