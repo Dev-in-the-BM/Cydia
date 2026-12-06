@@ -18,7 +18,7 @@ Stock Cydia on older iOS versions may not connect to GitHub Pages because its TL
 
 ## Publish an update
 
-1. Build and test the `.deb` in the [app source repository](https://github.com/Dev-in-the-BM/Groovelet-iOs-5).
+1. Build and test the `.deb` in the [app source repository](https://github.com/Dev-in-the-BM/Deja-Vu-Music).
 2. Add a new versioned installer to `packages/`, for example `quest.devinthebm.dejavu.music_1.0.6_iphoneos-arm.deb`. Keep prior versions and never replace bytes under a version already published.
 3. Push to `main`. The **Publish Cydia repository** Action validates the catalog, regenerates the website and compressed APT indexes, then deploys them to GitHub Pages.
 4. Wait for the Action to finish, then refresh Sources in Cydia or Zebra.
